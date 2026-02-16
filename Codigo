@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Photo Bingo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    background:#f2f2f2;
+  }
+  h1{margin-top:15px;}
+  #grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:10px;
+    max-width:320px;
+    margin:20px auto;
+  }
+  .cell{
+    background:white;
+    border:2px solid #333;
+    padding:10px;
+    min-height:90px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    cursor:pointer;
+    font-weight:bold;
+  }
+  .done{
+    background:#4caf50;
+    color:white;
+  }
+  input{
+    width:90%;
+    padding:8px;
+    margin:5px;
+  }
+  button{
+    padding:10px 20px;
+    margin-top:10px;
+    font-size:16px;
+  }
+</style>
+</head>
+<body>
+
+<h1>📸 Photo Bingo</h1>
+
+<div>
+  <p>Escribí las 9 misiones:</p>
+  <div id="inputs"></div>
+  <button onclick="crearBingo()">Crear Bingo</button>
+</div>
+
+<div id="grid"></div>
+
+<input type="file" id="camera" accept="image/*" capture="environment" hidden>
+
+<script>
+let currentCell = null;
+
+function cargarInputs(){
+  const cont = document.getElementById("inputs");
+  for(let i=0;i<9;i++){
+    const input = document.createElement("input");
+    input.placeholder = "Misión " + (i+1);
+    cont.appendChild(input);
+  }
+}
+cargarInputs();
+
+function crearBingo(){
+  const textos = [...document.querySelectorAll("#inputs input")].map(i=>i.value);
+  if(textos.some(t=>t.trim()=="")){
+    alert("Completá las 9 misiones");
+    return;
+  }
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML="";
+
+  textos.forEach((txt,i)=>{
+    const div = document.createElement("div");
+    div.className="cell";
+    div.textContent=txt;
+    div.onclick=()=>{
+      currentCell = div;
+      document.getElementById("camera").click();
+    };
+    grid.appendChild(div);
+  });
+}
+
+document.getElementById("camera").addEventListener("change", function(){
+  if(currentCell){
+    currentCell.classList.add("done");
+    checkBingo();
+  }
+});
+
+function checkBingo(){
+  const cells=[...document.querySelectorAll(".cell")];
+  if(cells.length===9 && cells.every(c=>c.classList.contains("done"))){
+    setTimeout(()=>alert("🎉 BINGO! Completaste todas las fotos"),200);
+  }
+}
+</script>
+
+</body>
+</html>
